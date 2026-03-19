@@ -1,0 +1,182 @@
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ── Theme variables ────────────────────────────────────────────────────── */
+:root {
+  --bg:          #120e0a;
+  --surface:     #1c1510;
+  --card:        #251d14;
+  --card-hover:  #2d2318;
+  --border:      rgba(212, 168, 67, 0.18);
+  --border-bright: rgba(212, 168, 67, 0.4);
+  --gold:        #d4a843;
+  --gold-dim:    #9a7830;
+  --cream:       #f5ead6;
+  --text:        #e8d9bc;
+  --muted:       #7a6a52;
+  --light-sq:    #f0d9b5;
+  --dark-sq:     #8b5e3c;
+  --green:       #3ecf78;
+  --green-dim:   rgba(62, 207, 120, 0.2);
+  --red:         #e05555;
+  --red-dim:     rgba(224, 85, 85, 0.25);
+  --blue:        #5aafee;
+  --hint-from:   rgba(70, 145, 220, 0.8);
+  --hint-to:     rgba(40, 200, 100, 0.8);
+  --last-move:   rgba(255, 200, 50, 0.38);
+  --selected:    rgba(100, 220, 140, 0.72);
+  --valid-dot:   rgba(50, 200, 100, 0.55);
+  --capture-ring:rgba(50, 200, 100, 0.52);
+  --check-sq:    rgba(210, 55, 55, 0.72);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+/* Subtle noise overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root { position: relative; z-index: 1; width: 100%; display: flex; justify-content: center; }
+
+/* ── Shared card ─────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.65), inset 0 1px 0 rgba(212,168,67,0.1);
+}
+
+/* ── Typography helpers ──────────────────────────────────────────────────── */
+.serif { font-family: 'Playfair Display', serif; }
+.italic { font-style: italic; }
+
+/* ── Gold divider ────────────────────────────────────────────────────────── */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 4px 0;
+}
+
+/* ── Input ───────────────────────────────────────────────────────────────── */
+.input {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212,168,67,0.2);
+  border-radius: 4px;
+  padding: 11px 14px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.1rem;
+  color: var(--cream);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.input::placeholder { color: var(--muted); font-style: italic; }
+.input:focus {
+  border-color: rgba(212,168,67,0.5);
+  box-shadow: 0 0 0 3px rgba(212,168,67,0.08);
+}
+.input.error { border-color: var(--red) !important; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+  border: none;
+  border-radius: 4px;
+  padding: 11px 20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-gold {
+  background: linear-gradient(160deg, #c9913a 0%, #8b5e1a 100%);
+  color: var(--cream);
+  box-shadow: 0 4px 20px rgba(180,120,30,0.3);
+}
+.btn-gold:hover:not(:disabled) { box-shadow: 0 8px 30px rgba(180,120,30,0.42); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--border-bright);
+  color: var(--text);
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #27a85a, #1a7040);
+  color: #fff;
+  box-shadow: 0 3px 14px rgba(40,160,80,0.3);
+}
+.btn-green:hover:not(:disabled) { box-shadow: 0 6px 22px rgba(40,160,80,0.45); }
+
+.btn-red {
+  background: rgba(200,60,60,0.18);
+  border: 1px solid rgba(200,60,60,0.3);
+  color: var(--red);
+}
+
+/* ── Label ───────────────────────────────────────────────────────────────── */
+.label {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+/* ── Error text ──────────────────────────────────────────────────────────── */
+.error-msg {
+  font-size: 0.88rem;
+  color: var(--red);
+  font-style: italic;
+  text-align: center;
+}
+
+/* ── Pulse animation ─────────────────────────────────────────────────────── */
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.72); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatY {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  body { align-items: flex-start; padding: 12px 8px; }
+}
