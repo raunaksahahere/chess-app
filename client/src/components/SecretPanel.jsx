@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
+import { SERVER_URL } from '../socket';
 
-// Stockfish depth — higher = stronger but slower (12 is a good balance)
-const DEPTH = 14;
+const DEFAULT_DEPTH = 14;
 
 export default function SecretPanel({ fen, myColor, onAutoPlay, isMyTurn }) {
-  const [status,   setStatus]   = useState('idle');   // idle | fetching | ready | error
-  const [bestMove, setBestMove] = useState(null);      // UCI string e.g. "e2e4"
-  const [depth,    setDepth]    = useState(DEPTH);
+  const [status,   setStatus]   = useState('idle');
+  const [bestMove, setBestMove] = useState(null);
+  const [depth,    setDepth]    = useState(DEFAULT_DEPTH);
   const [hovered,  setHovered]  = useState(false);
-  const lastFen = useRef(null);
+  const lastFen  = useRef(null);
   const abortRef = useRef(null);
 
   // Auto-fetch whenever it becomes Raunak's turn
@@ -36,18 +36,16 @@ export default function SecretPanel({ fen, myColor, onAutoPlay, isMyTurn }) {
     setBestMove(null);
 
     try {
-      // stockfish.online — completely free, no API key needed
-      const url = `https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(fen)}&depth=${depth}`;
-      const resp = await fetch(url, { signal: controller.signal });
+      // Call our Railway server which proxies to stockfish.online (avoids CORS)
+      const resp = await fetch(`${SERVER_URL}/api/best-move`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fen, depth }),
+        signal: controller.signal
+      });
       const data = await resp.json();
-
-      // Response shape: { success: true, bestmove: "e2e4", ... }
-      // bestmove can sometimes be "bestmove e2e4" string — normalise it
-      let raw = data?.bestmove ?? '';
-      raw = raw.replace(/^bestmove\s+/i, '').trim().split(/\s+/)[0].toLowerCase();
-
-      if (data.success && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(raw)) {
-        setBestMove(raw);
+      if (data.move) {
+        setBestMove(data.move);
         setStatus('ready');
       } else {
         setStatus('error');
